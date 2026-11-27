@@ -38,8 +38,14 @@ export function Nav() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -57,7 +63,7 @@ export function Nav() {
       >
         <div
           className={`absolute inset-0 transition-opacity duration-500 ${light ? "opacity-100" : "opacity-0"}`}
-          style={{ background: "linear-gradient(to bottom, rgba(251,243,232,0.92), rgba(251,243,232,0.75))", backdropFilter: "blur(10px)" }}
+          style={{ background: "linear-gradient(to bottom, rgba(251,243,232,0.96), rgba(251,243,232,0.85))", backdropFilter: "blur(8px)" }}
           aria-hidden="true"
         />
         <div className={`absolute inset-0 transition-opacity duration-500 ${light ? "opacity-0" : "opacity-100"}`} style={{ background: "linear-gradient(to bottom, rgba(42,6,13,0.65), rgba(42,6,13,0))" }} aria-hidden="true" />

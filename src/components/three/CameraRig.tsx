@@ -63,7 +63,7 @@ export function CameraRig({ isMobile, reducedMotion }: { isMobile: boolean; redu
 
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.1);
-    scrollState.smooth = damp(scrollState.smooth, scrollState.progress, 7, d);
+    scrollState.smooth = damp(scrollState.smooth, scrollState.progress, 16, d);
     const p = scrollState.smooth;
     const keys = isMobile ? MOBILE : DESKTOP;
     const fov = sample(keys, p, pos.current, tmpLook);

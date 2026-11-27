@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { ribbonVertex, ribbonFragment } from "@/shaders/ribbon";
+import { scrollState } from "@/hooks/scrollStore";
+import { smoothstep } from "@/utils/math";
 
 const KEY_DIR = new THREE.Vector3(-0.6, 0.7, 0.6).normalize();
 
@@ -36,12 +38,14 @@ export function MilkRibbon({
   unwind,
   opacity,
   time,
+  isExtra = false,
 }: {
   spec: RibbonSpec;
   segments: number;
-  unwind: number;
-  opacity: number;
-  time: number;
+  unwind?: number;
+  opacity?: number;
+  time?: number;
+  isExtra?: boolean;
 }) {
   const geometry = useMemo(() => new THREE.TubeGeometry(helix(spec), segments, spec.tube, 12, false), [spec, segments]);
   const material = useMemo(
@@ -66,10 +70,24 @@ export function MilkRibbon({
     [],
   );
 
-  useFrame(() => {
-    material.uniforms.uTime.value = time;
-    material.uniforms.uUnwind.value = unwind;
-    material.uniforms.uOpacity.value = opacity;
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [geometry, material]);
+
+  useFrame((state) => {
+    const p = scrollState.smooth;
+    const t = state.clock.elapsedTime;
+    const u = unwind !== undefined ? unwind : smoothstep(0.15, 0.29, p);
+    const fade = 1 - smoothstep(0.3, 0.37, p);
+    const extra = smoothstep(0.14, 0.2, p) * fade;
+    const op = opacity !== undefined ? opacity : (isExtra ? extra : fade);
+
+    material.uniforms.uTime.value = time !== undefined ? time : t;
+    material.uniforms.uUnwind.value = u;
+    material.uniforms.uOpacity.value = op;
   });
 
   return <mesh geometry={geometry} material={material} renderOrder={3} frustumCulled={false} />;

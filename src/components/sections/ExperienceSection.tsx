@@ -2,7 +2,6 @@
 
 import { useEditorial } from "@/hooks/useEditorial";
 import { Photo } from "@/components/ui/Photo";
-import { SplitLines } from "@/components/ui/SplitLines";
 
 /** 07 — What we serve: one large photograph, two supporting crops, typography that overlaps the image edge. */
 export function ExperienceSection() {
@@ -26,7 +25,13 @@ export function ExperienceSection() {
           {/* headline overlapping the image edge */}
           <div className="relative md:col-span-7 md:-ml-24 md:pt-10">
             <p data-reveal className="eyebrow mb-6 !text-maroon">07 — What we serve</p>
-            <SplitLines id="exp-title" className="display-lg" lines={["Milk, sweets,", "falooda, chaat,", <em key="e" className="font-normal italic">buns.</em>]} />
+            <h2 id="exp-title" data-reveal className="display-lg">
+              Milk, sweets,
+              <br />
+              falooda, chaat,
+              <br />
+              <em className="font-normal italic">buns.</em>
+            </h2>
             <p data-reveal className="lede mt-8 max-w-[26rem] !text-burgundy-deep/70 md:ml-28">
               Hot drinks in the morning, cold drinks in the afternoon, sweets for the way home. Traditional favourites and cafe snacks, side by side.
             </p>

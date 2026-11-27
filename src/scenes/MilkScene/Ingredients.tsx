@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { seeded } from "@/utils/math";
-import { pointerState } from "@/hooks/scrollStore";
+import { seeded, smoothstep } from "@/utils/math";
+import { pointerState, scrollState } from "@/hooks/scrollStore";
 import { LIQUID_TOP_Y } from "./Glass";
 
 type Kind = "almond" | "pistachio" | "saffron";
@@ -46,12 +46,19 @@ export function Ingredients({
 }: {
   kind: Kind;
   count: number;
-  scatter: number;
-  opacity: number;
+  scatter?: number;
+  opacity?: number;
   onSurface?: boolean;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const geometry = useMemo(() => geometryFor(kind), [kind]);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
   const orbits = useMemo<Orbit[]>(() => {
     const rnd = seeded(kind.length * 101 + count + (onSurface ? 7 : 0));
     return Array.from({ length: count }, () => {
@@ -75,22 +82,26 @@ export function Ingredients({
     const mesh = ref.current;
     if (!mesh) return;
     const t = state.clock.elapsedTime;
+    const p = scrollState.smooth;
+    const sVal = scatter !== undefined ? scatter : (onSurface ? 0 : smoothstep(0.16, 0.31, p));
+    const fade = 1 - smoothstep(0.3, 0.37, p);
+    const op = opacity !== undefined ? opacity : (onSurface ? 1 : fade);
     const px = pointerState.x;
     const py = pointerState.y;
     for (let i = 0; i < orbits.length; i++) {
       const o = orbits[i];
       const a = o.phase + t * o.speed;
       const bob = onSurface ? Math.sin(t * 1.2 + o.phase) * 0.006 : Math.sin(t * 0.7 + o.phase) * 0.08;
-      const r = o.r * (1 + scatter * 2.4);
+      const r = o.r * (1 + sVal * 2.4);
       let x = Math.cos(a) * r;
       let z = Math.sin(a) * r;
-      let y = o.y + bob + scatter * o.dir.y * 3.2;
+      let y = o.y + bob + sVal * o.dir.y * 3.2;
       if (!onSurface) {
         // depth parallax: closer pieces react more to the pointer
         const depth = (z + 3) / 6;
-        x += px * 0.25 * depth - scatter * o.dir.x * 0.5;
+        x += px * 0.25 * depth - sVal * o.dir.x * 0.5;
         y += py * 0.15 * depth;
-        z += scatter * o.dir.z * 1.5;
+        z += sVal * o.dir.z * 1.5;
       }
       dummy.position.set(x, y, z);
       if (onSurface) {
@@ -104,7 +115,7 @@ export function Ingredients({
       mesh.setMatrixAt(i, dummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
-    if (matRef.current && !onSurface) matRef.current.opacity = opacity;
+    if (matRef.current && !onSurface) matRef.current.opacity = op;
   });
 
   const c = COLORS[kind];

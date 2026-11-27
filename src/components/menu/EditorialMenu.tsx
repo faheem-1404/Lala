@@ -1,6 +1,7 @@
 "use client";
 
-import { MENU_CATEGORIES } from "@/data/menu";
+import { useMemo, useState } from "react";
+import { MENU_CATEGORIES, MENU_ITEMS } from "@/data/menu";
 import { CategoryBlock } from "./CategoryBlock";
 import { MenuNav } from "./MenuNav";
 import { useEditorial } from "@/hooks/useEditorial";
@@ -10,7 +11,22 @@ import { lalaAudio } from "@/utils/audio";
 
 /** 08 — The counter. A typeset menu composed category by category; data from src/data/menu.ts only. */
 export function EditorialMenu() {
+  const [query, setQuery] = useState("");
+  const [diet, setDiet] = useState<"all" | "veg" | "non-veg">("all");
   const ref = useEditorial<HTMLElement>();
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q && diet === "all") return null;
+    return MENU_ITEMS.filter((i) => {
+      if (i.status === "draft" || i.available === false) return false;
+      if (diet === "veg" && i.diet !== "veg") return false;
+      if (diet === "non-veg" && i.diet !== "non-veg") return false;
+      if (q && !i.name.toLowerCase().includes(q) && !i.description?.toLowerCase().includes(q)) return false;
+      return true;
+    }).length;
+  }, [query, diet]);
+
   return (
     <section ref={ref} id="menu" aria-labelledby="menu-title" className="relative z-10">
       <div data-nav-tone="dark" className="tone-cocoa">
@@ -34,18 +50,45 @@ export function EditorialMenu() {
                   <IconWhatsApp className="w-3.5 h-3.5" /> Ask on WhatsApp
                 </a>
               </div>
-              <p data-reveal className="mt-6 flex items-center gap-5 text-[0.625rem] tracking-[0.18em] uppercase text-cream/50">
-                <span className="inline-flex items-center gap-2"><span className="diet-mark" aria-hidden="true" /> Vegetarian</span>
-                <span className="inline-flex items-center gap-2"><span className="diet-mark non-veg" aria-hidden="true" /> Non-vegetarian</span>
-              </p>
+              <div data-reveal className="mt-6 flex items-center gap-5 text-[0.625rem] tracking-[0.18em] uppercase text-cream/50">
+                <button
+                  type="button"
+                  onClick={() => setDiet((d) => (d === "veg" ? "all" : "veg"))}
+                  className={`inline-flex items-center gap-2 transition-opacity ${diet === "veg" ? "opacity-100 font-semibold text-cream" : "opacity-70 hover:opacity-100"}`}
+                >
+                  <span className="diet-mark" aria-hidden="true" /> Vegetarian
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDiet((d) => (d === "non-veg" ? "all" : "non-veg"))}
+                  className={`inline-flex items-center gap-2 transition-opacity ${diet === "non-veg" ? "opacity-100 font-semibold text-cream" : "opacity-70 hover:opacity-100"}`}
+                >
+                  <span className="diet-mark non-veg" aria-hidden="true" /> Non-vegetarian
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <MenuNav />
-      {MENU_CATEGORIES.map((c) => (
-        <CategoryBlock key={c.id} c={c} />
-      ))}
+      <MenuNav query={query} onQuery={setQuery} matches={matches} diet={diet} onDiet={setDiet} />
+      {matches === 0 ? (
+        <div className="tone-cocoa py-28 text-center px-6">
+          <p className="font-display italic text-[1.4rem] text-cream/70 md:text-[1.8rem]">
+            Nothing on the menu matches &ldquo;{query}&rdquo;{diet !== "all" ? ` in ${diet}` : ""}.
+          </p>
+          <button
+            type="button"
+            onClick={() => { setQuery(""); setDiet("all"); }}
+            className="btn mt-6"
+          >
+            Show full menu
+          </button>
+        </div>
+      ) : (
+        MENU_CATEGORIES.map((c) => (
+          <CategoryBlock key={c.id} c={c} diet={diet} query={query} />
+        ))
+      )}
     </section>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { dessertVertex, dessertFragment } from "@/shaders/dessert";
-import { seeded } from "@/utils/math";
+import { seeded, smoothstep } from "@/utils/math";
+import { scrollState } from "@/hooks/scrollStore";
 
 export interface DessertVariant {
   id: string;
@@ -46,7 +47,7 @@ function liquidProfile(tall: boolean): { pts: THREE.Vector2[]; top: number; bott
 }
 
 /** A procedural dessert glass: transmissive glass + layered liquid shader + optional scoop and garnish. */
-export function DessertGlass({ variant, lowTier, opacity, time }: { variant: DessertVariant; lowTier: boolean; opacity: number; time: number }) {
+export function DessertGlass({ variant, lowTier, opacity, time }: { variant: DessertVariant; lowTier: boolean; opacity?: number; time?: number }) {
   const glassGeo = useMemo(() => new THREE.LatheGeometry(glassProfile(variant.tall), lowTier ? 40 : 72), [variant.tall, lowTier]);
   const liq = useMemo(() => liquidProfile(variant.tall), [variant.tall]);
   const liqGeo = useMemo(() => new THREE.LatheGeometry(liq.pts, 48), [liq]);
@@ -106,13 +107,37 @@ export function DessertGlass({ variant, lowTier, opacity, time }: { variant: Des
     return mesh;
   }, [variant, liq.top]);
 
+  useEffect(() => {
+    return () => {
+      glassGeo.dispose();
+      liqGeo.dispose();
+      liqMat.dispose();
+      if (garnish) {
+        garnish.geometry.dispose();
+        if (Array.isArray(garnish.material)) {
+          garnish.material.forEach((m) => m.dispose());
+        } else {
+          garnish.material.dispose();
+        }
+      }
+    };
+  }, [glassGeo, liqGeo, liqMat, garnish]);
+
   const glassMat = useRef<THREE.MeshPhysicalMaterial>(null);
   const scoopMat = useRef<THREE.MeshPhysicalMaterial>(null);
+  const strawMat = useRef<THREE.MeshStandardMaterial>(null);
 
-  useFrame(() => {
-    liqMat.uniforms.uTime.value = time;
-    liqMat.uniforms.uOpacity.value = opacity;
-    if (glassMat.current && lowTier) glassMat.current.opacity = 0.3 * opacity;
+  useFrame((state) => {
+    const p = scrollState.smooth;
+    const t = time !== undefined ? time : state.clock.elapsedTime;
+    const enter = smoothstep(0.48, 0.56, p);
+    const exit = 1 - smoothstep(0.63, 0.68, p);
+    const op = opacity !== undefined ? opacity : Math.min(enter, exit);
+
+    liqMat.uniforms.uTime.value = t;
+    liqMat.uniforms.uOpacity.value = op;
+    if (glassMat.current && lowTier) glassMat.current.opacity = 0.3 * op;
+    if (strawMat.current) strawMat.current.opacity = op;
   });
 
   return (
@@ -135,7 +160,7 @@ export function DessertGlass({ variant, lowTier, opacity, time }: { variant: Des
       {/* straw */}
       <mesh position={[0.18, liq.top + 0.5, 0.05]} rotation={[0, 0, -0.22]} renderOrder={2}>
         <cylinderGeometry args={[0.016, 0.016, 1.9, 10]} />
-        <meshStandardMaterial color={variant.id === "chocolate-shake" ? "#f8e6d1" : "#d4af37"} roughness={0.4} metalness={0.2} transparent opacity={opacity} />
+        <meshStandardMaterial ref={strawMat} color={variant.id === "chocolate-shake" ? "#f8e6d1" : "#d4af37"} roughness={0.4} metalness={0.2} transparent opacity={1} />
       </mesh>
     </group>
   );

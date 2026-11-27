@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useMemo } from "react";
+import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { DeviceProfile } from "@/hooks/useDeviceTier";
@@ -24,13 +24,12 @@ const RIBBONS: RibbonSpec[] = [
  *  0.00–0.14 hero: glass centred, one ribbon orbits, ingredients drift, camera dollies in.
  *  0.14–0.30 explosion: glass sinks away, three ribbons unwind outward, droplets burst, ingredients scatter.
  *  0.30–0.36 everything fades for the Sweet Universe.
+ * Optimised: zero React state churn in the render loop; child uniforms driven directly in useFrame.
  */
 export function MilkScene({ profile }: { profile: DeviceProfile }) {
   const glassGroup = useRef<THREE.Group>(null);
   const root = useRef<THREE.Group>(null);
   const splashed = useRef(false);
-  const [u, setU] = useState({ unwind: 0, burst: 0, opacity: 1, glassOpacity: 1, scatter: 0, extra: 0, time: 0, agitation: 0 });
-  const lastTick = useRef(0);
 
   const counts = useMemo(() => {
     const base = profile.tier === "low" ? 0.45 : profile.tier === "mid" ? 0.75 : 1;
@@ -46,12 +45,9 @@ export function MilkScene({ profile }: { profile: DeviceProfile }) {
   useFrame((state, dt) => {
     const p = scrollState.smooth;
     const t = state.clock.elapsedTime;
-    const unwind = smoothstep(0.15, 0.29, p);
     const burst = smoothstep(0.16, 0.31, p);
     const fade = 1 - smoothstep(0.3, 0.37, p);
     const glassFade = 1 - smoothstep(0.17, 0.25, p);
-    const extra = smoothstep(0.14, 0.2, p) * fade;
-    const agitation = smoothstep(0.06, 0.16, p) * glassFade;
 
     if (glassGroup.current) {
       const sink = smoothstep(0.16, 0.27, p);
@@ -70,34 +66,28 @@ export function MilkScene({ profile }: { profile: DeviceProfile }) {
       lalaAudio?.splash();
     }
     if (burst < 0.05) splashed.current = false;
-
-    // throttle React state to ~30fps; uniforms are cheap but setState is not
-    if (t - lastTick.current > 1 / 30) {
-      lastTick.current = t;
-      setU({ unwind, burst, opacity: fade, glassOpacity: glassFade, scatter: burst, extra, time: t, agitation });
-    }
   });
 
   return (
     <group ref={root}>
       <group ref={glassGroup}>
-        <Glass profile={profile} opacity={u.glassOpacity} />
-        <Liquid agitation={u.agitation} opacity={u.glassOpacity} />
-        <Ingredients kind="almond" count={10} scatter={0} opacity={u.glassOpacity} onSurface />
-        <Ingredients kind="pistachio" count={12} scatter={0} opacity={u.glassOpacity} onSurface />
-        <Ingredients kind="saffron" count={14} scatter={0} opacity={u.glassOpacity} onSurface />
+        <Glass profile={profile} />
+        <Liquid />
+        <Ingredients kind="almond" count={10} onSurface />
+        <Ingredients kind="pistachio" count={12} onSurface />
+        <Ingredients kind="saffron" count={14} onSurface />
       </group>
 
-      <MilkRibbon spec={RIBBONS[0]} segments={counts.segments} unwind={u.unwind} opacity={u.opacity} time={u.time} />
-      <MilkRibbon spec={RIBBONS[1]} segments={Math.round(counts.segments * 0.7)} unwind={u.unwind} opacity={u.extra} time={u.time} />
-      <MilkRibbon spec={RIBBONS[2]} segments={Math.round(counts.segments * 0.7)} unwind={u.unwind} opacity={u.extra} time={u.time} />
+      <MilkRibbon spec={RIBBONS[0]} segments={counts.segments} />
+      <MilkRibbon spec={RIBBONS[1]} segments={Math.round(counts.segments * 0.7)} isExtra />
+      <MilkRibbon spec={RIBBONS[2]} segments={Math.round(counts.segments * 0.7)} isExtra />
 
-      <Ingredients kind="almond" count={counts.almonds} scatter={u.scatter} opacity={u.opacity} />
-      <Ingredients kind="pistachio" count={counts.pistachios} scatter={u.scatter} opacity={u.opacity} />
-      <Ingredients kind="saffron" count={counts.saffron} scatter={u.scatter} opacity={u.opacity} />
+      <Ingredients kind="almond" count={counts.almonds} />
+      <Ingredients kind="pistachio" count={counts.pistachios} />
+      <Ingredients kind="saffron" count={counts.saffron} />
 
-      <Droplets count={counts.droplets} burst={u.burst} opacity={u.opacity * (0.5 + 0.5 * u.burst)} size={3.2} />
-      <Droplets count={Math.round(counts.droplets * 0.25)} burst={u.burst} opacity={u.opacity * 0.5} color="#e9c45a" size={2} spread={2.6} seed={11} />
+      <Droplets count={counts.droplets} size={3.2} />
+      <Droplets count={Math.round(counts.droplets * 0.25)} color="#e9c45a" size={2} spread={2.6} seed={11} />
     </group>
   );
 }

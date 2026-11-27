@@ -26,8 +26,18 @@ function Title({ c, className = "" }: { c: MenuCategory; className?: string }) {
   );
 }
 
-function Rows({ c, numbered = false }: { c: MenuCategory; numbered?: boolean }) {
-  const items = itemsByCategory(c.id);
+export const filterCategoryItems = (c: MenuCategory, diet: "all" | "veg" | "non-veg" = "all", q: string = "") => {
+  const norm = q.trim().toLowerCase();
+  return itemsByCategory(c.id).filter((i) => {
+    if (diet === "veg" && i.diet !== "veg") return false;
+    if (diet === "non-veg" && i.diet !== "non-veg") return false;
+    if (norm && !i.name.toLowerCase().includes(norm) && !i.description?.toLowerCase().includes(norm)) return false;
+    return true;
+  });
+};
+
+function Rows({ c, numbered = false, diet = "all", query = "" }: { c: MenuCategory; numbered?: boolean; diet?: "all" | "veg" | "non-veg"; query?: string }) {
+  const items = filterCategoryItems(c, diet, query);
   return (
     <ol className="mt-8 md:mt-10" data-reveal-group aria-label={`${c.name} items`}>
       {items.map((it, i) => (
@@ -40,7 +50,9 @@ function Rows({ c, numbered = false }: { c: MenuCategory; numbered?: boolean }) 
 /**
  * One category, composed one of five ways. Rows and images are the only ingredients; no containers.
  */
-export function CategoryBlock({ c }: { c: MenuCategory }) {
+export function CategoryBlock({ c, diet = "all", query = "" }: { c: MenuCategory; diet?: "all" | "veg" | "non-veg"; query?: string }) {
+  const items = filterCategoryItems(c, diet, query);
+  if (items.length === 0) return null;
   const img = c.images[0];
   const wrap = `relative ${TONE_CLASS[c.tone]}`;
   const inner = "mx-auto max-w-[1440px] px-6 md:px-10";
@@ -59,7 +71,7 @@ export function CategoryBlock({ c }: { c: MenuCategory }) {
           </div>
           <div className={`md:col-span-6 ${left ? "md:order-2 md:col-start-7" : "md:order-1"}`}>
             <Title c={c} />
-            <Rows c={c} />
+            <Rows c={c} diet={diet} query={query} />
           </div>
         </div>
       </section>
@@ -73,7 +85,7 @@ export function CategoryBlock({ c }: { c: MenuCategory }) {
           <div className="grid gap-8 md:grid-cols-12">
             <div className="relative z-10 md:col-span-7 md:pt-20">
               <Title c={c} />
-              <Rows c={c} />
+              <Rows c={c} diet={diet} query={query} />
             </div>
             <div className="relative md:col-span-5 md:-mr-10 lg:-mr-24">
               {img && (
@@ -95,7 +107,7 @@ export function CategoryBlock({ c }: { c: MenuCategory }) {
           <div className="grid gap-10 md:grid-cols-12 md:gap-8">
             <div className="md:col-span-5">
               <Title c={c} />
-              <Rows c={c} />
+              <Rows c={c} diet={diet} query={query} />
             </div>
             <div className="relative md:col-span-7 md:pl-10">
               <div className="grid grid-cols-12 gap-4 md:gap-6">
@@ -131,7 +143,7 @@ export function CategoryBlock({ c }: { c: MenuCategory }) {
           )}
         </div>
         <div className="md:col-span-7 md:col-start-6">
-          <Rows c={c} numbered />
+          <Rows c={c} numbered diet={diet} query={query} />
         </div>
       </div>
     </section>

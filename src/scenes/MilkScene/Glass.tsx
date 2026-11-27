@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { DeviceProfile } from "@/hooks/useDeviceTier";
 
@@ -62,6 +62,18 @@ export function Glass({ profile, opacity = 1 }: { profile: DeviceProfile; opacit
     mesh.instanceMatrix.needsUpdate = true;
     return mesh;
   }, [profile.tier]);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      condensation.geometry.dispose();
+      if (Array.isArray(condensation.material)) {
+        condensation.material.forEach((m) => m.dispose());
+      } else {
+        condensation.material.dispose();
+      }
+    };
+  }, [geometry, condensation]);
 
   const lowTier = profile.tier === "low";
   return (

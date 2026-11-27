@@ -3,7 +3,6 @@
 import { useEditorial } from "@/hooks/useEditorial";
 import { Photo } from "@/components/ui/Photo";
 import { BUSINESS } from "@/data/business";
-import { SplitLines } from "@/components/ui/SplitLines";
 
 /**
  * 06 — The next chapter. The canvas settles into burgundy and the editorial world opens like a magazine spread.
@@ -25,11 +24,15 @@ export function IntroSection() {
           <div className="relative md:col-span-7">
             <p data-reveal className="eyebrow relative mb-8 md:mb-12">Welcome to LALA</p>
             <span data-reveal className="display-number pointer-events-none absolute -left-2 top-[0.1em] md:-left-6 md:top-0" aria-hidden="true">06</span>
-            <SplitLines
-              id="intro-title"
-              className="display-hero relative"
-              lines={["More than", "milk.", <em key="e" className="font-normal italic text-gold-soft">A world of</em>, "indulgence."]}
-            />
+            <h2 id="intro-title" data-reveal className="display-hero relative">
+              More than
+              <br />
+              milk.
+              <br />
+              <em className="font-normal italic text-gold-soft">A world of</em>
+              <br />
+              indulgence.
+            </h2>
             <p data-reveal className="lede relative mt-10 max-w-[30rem] md:mt-14">
               {BUSINESS.name} is a milk shop on Bharathi Salai, Triplicane. Hot masala paal and badam milk at the counter, cold falooda and milkshakes for the heat, and buns, chaat and snacks for everything in between.
             </p>

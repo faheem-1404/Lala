@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useMemo } from "react";
+import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { DeviceProfile } from "@/hooks/useDeviceTier";
@@ -50,18 +50,15 @@ const MOBILE_SLOTS: Slot[] = [
   { pos: [0.6, 5.4, -2.8], rot: [0, 0, 0], h: 1.2, stagger: 0.7 },
 ];
 
-/** Scene 03 — sweets floating in a lit burgundy space with gold dust. Window 0.30–0.52. */
+/** Scene 03 — sweets floating in a lit burgundy space with gold dust. Window 0.30–0.52. Zero React re-renders. */
 export function SweetScene({ profile }: { profile: DeviceProfile }) {
   const textures = useSceneTextures(SWEET_PHOTOS);
   const group = useRef<THREE.Group>(null);
-  const [u, setU] = useState({ reveal: 0, opacity: 0, time: 0, local: 0 });
-  const lastTick = useRef(0);
   const slots = profile.isMobile ? MOBILE_SLOTS : DESKTOP_SLOTS;
   const dust = useMemo(() => Math.round(profile.particles * 0.35), [profile.particles]);
 
   useFrame((state, dt) => {
     const p = scrollState.smooth;
-    const t = state.clock.elapsedTime;
     const local = range(p, 0.3, 0.52);
     const enter = smoothstep(0.3, 0.42, p);
     const exit = 1 - smoothstep(0.47, 0.53, p);
@@ -73,17 +70,12 @@ export function SweetScene({ profile }: { profile: DeviceProfile }) {
       group.current.rotation.y = damp(group.current.rotation.y, (profile.isMobile ? 0 : pointerState.x * 0.05) + (local - 0.5) * 0.25, 2.5, dt);
       group.current.visible = exit > 0.002 && enter > 0.002;
     }
-    if (t - lastTick.current > 1 / 30) {
-      lastTick.current = t;
-      setU({ reveal: enter, opacity: exit, time: t, local });
-    }
   });
 
   return (
     <group ref={group}>
       {textures.map((tex, i) => {
         const s = slots[i];
-        const reveal = smoothstep(s.stagger * 0.5, s.stagger * 0.5 + 0.5, u.reveal);
         return (
           <PhotoPlane
             key={SWEET_PHOTOS[i]}
@@ -91,14 +83,29 @@ export function SweetScene({ profile }: { profile: DeviceProfile }) {
             position={s.pos}
             rotation={s.rot}
             height={s.h}
-            reveal={reveal}
-            opacity={u.opacity}
-            time={u.time}
             float={{ amp: 0.08, speed: 0.6, phase: i * 1.3 }}
+            getFrameState={(_, p) => {
+              const enter = smoothstep(0.3, 0.42, p);
+              const exit = 1 - smoothstep(0.47, 0.53, p);
+              const reveal = smoothstep(s.stagger * 0.5, s.stagger * 0.5 + 0.5, enter);
+              return { reveal, opacity: exit };
+            }}
           />
         );
       })}
-      <Droplets count={dust} burst={0} opacity={u.opacity * u.reveal * 0.7} color="#e9c45a" size={2} spread={4.5} seed={23} />
+      <Droplets
+        count={dust}
+        burst={0}
+        color="#e9c45a"
+        size={2}
+        spread={4.5}
+        seed={23}
+        getOpacity={(p) => {
+          const enter = smoothstep(0.3, 0.42, p);
+          const exit = 1 - smoothstep(0.47, 0.53, p);
+          return exit * enter * 0.7;
+        }}
+      />
     </group>
   );
 }

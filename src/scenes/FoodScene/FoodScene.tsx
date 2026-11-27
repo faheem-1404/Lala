@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { DeviceProfile } from "@/hooks/useDeviceTier";
@@ -15,7 +15,7 @@ interface FoodGroup {
   photos: string[];
 }
 
-/** Three category beats cross-fading inside the scene window (0.64–0.86). */
+/** Three category beats cross-fading inside the scene window (0.64–0.86). Zero React re-renders. */
 export const FOOD_GROUPS: FoodGroup[] = [
   { id: "buns", at: [0.0, 0.4], photos: ["/assets/buns/glazed-buns.webp", "/assets/buns/bun-closeup.webp", "/assets/buns/sesame-buns.webp", "/assets/snacks/pav-bhaji.webp"] },
   { id: "chaat", at: [0.3, 0.7], photos: ["/assets/snacks/pani-puri.webp", "/assets/snacks/dahi-puri.webp", "/assets/snacks/bhel-puri.webp", "/assets/snacks/bhel-puri-newspaper.webp"] },
@@ -29,13 +29,10 @@ const SLOTS_M: [number, number, number][] = [[-1.0, 2.9, 0.0], [1.0, 1.4, -0.3],
 export function FoodScene({ profile }: { profile: DeviceProfile }) {
   const textures = useSceneTextures(FOOD_PHOTOS);
   const group = useRef<THREE.Group>(null);
-  const [u, setU] = useState({ time: 0, local: 0, opacity: 0 });
-  const lastTick = useRef(0);
   const slots = profile.isMobile ? SLOTS_M : SLOTS_D;
 
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     const p = scrollState.smooth;
-    const t = state.clock.elapsedTime;
     const local = range(p, 0.64, 0.86);
     const enter = smoothstep(0.64, 0.7, p);
     const exit = 1 - smoothstep(0.84, 0.9, p);
@@ -45,36 +42,35 @@ export function FoodScene({ profile }: { profile: DeviceProfile }) {
       group.current.rotation.y = damp(group.current.rotation.y, (local - 0.5) * 0.4, 3, dt);
       group.current.visible = enter > 0.002 && exit > 0.002;
     }
-    if (t - lastTick.current > 1 / 30) {
-      lastTick.current = t;
-      setU({ time: t, local, opacity: Math.min(enter, exit) });
-    }
   });
 
   let k = 0;
   return (
     <group ref={group}>
       {FOOD_GROUPS.map((g, gi) => {
-        const vis = window01(u.local, g.at[0], g.at[1], 0.12);
-        const inward = range(u.local, g.at[0], g.at[0] + 0.14);
         return g.photos.map((src, i) => {
           const tex = textures[k++];
           const s = slots[i];
-          // each category rises through the frame as it appears, so transitions feel continuous
-          const y = s[1] + (1 - inward) * -1.2 + (1 - vis) * 1.8;
-          const reveal = smoothstep(i * 0.08, i * 0.08 + 0.6, inward);
           return (
             <PhotoPlane
               key={src}
               texture={tex}
-              position={[s[0], y, s[2] - gi * 0.3]}
+              position={[s[0], s[1], s[2] - gi * 0.3]}
               rotation={[0, (i - 1.5) * -0.12, (i % 2 ? 1 : -1) * 0.02]}
               height={profile.isMobile ? 1.45 : 1.7}
-              reveal={reveal}
-              opacity={vis * u.opacity}
-              time={u.time}
               tint="#ff9a3c"
               float={{ amp: 0.06, speed: 0.7, phase: i * 1.1 + gi }}
+              getFrameState={(_, p) => {
+                const local = range(p, 0.64, 0.86);
+                const enter = smoothstep(0.64, 0.7, p);
+                const exit = 1 - smoothstep(0.84, 0.9, p);
+                const vis = window01(local, g.at[0], g.at[1], 0.12);
+                const inward = range(local, g.at[0], g.at[0] + 0.14);
+                const yOff = (1 - inward) * -1.2 + (1 - vis) * 1.8;
+                const reveal = smoothstep(i * 0.08, i * 0.08 + 0.6, inward);
+                const opacity = vis * Math.min(enter, exit);
+                return { reveal, opacity, yOffset: yOff };
+              }}
             />
           );
         });

@@ -5,7 +5,6 @@ import { Photo } from "@/components/ui/Photo";
 import { highlightItems, getCategory } from "@/data/menu";
 import { swiggyLink } from "@/utils/links";
 import { IconArrow } from "@/components/ui/Icons";
-import { SplitLines } from "@/components/ui/SplitLines";
 
 /**
  * 09 — Start here. A campaign-style spread: one oversized photograph bleeding off the edge,
@@ -20,7 +19,11 @@ export function StartHereSection() {
         <div className="grid gap-12 md:grid-cols-12">
           <div className="relative md:col-span-6 md:pr-10">
             <p data-reveal className="eyebrow mb-6">09 — Start here</p>
-            <SplitLines id="start-title" className="display-lg" lines={["If it\u2019s your", "first visit."]} />
+            <h2 id="start-title" data-reveal className="display-lg">
+              If it&apos;s your
+              <br />
+              first visit.
+            </h2>
             <p data-reveal className="lede mt-8 max-w-[26rem]">
               Start with the hot paal. Then try a few of the things LALA is listed for today — and ask at the counter what&apos;s fresh.
             </p>
@@ -54,7 +57,7 @@ export function StartHereSection() {
               />
             </div>
             <div className="relative -mt-16 ml-auto w-[46%] md:absolute md:bottom-8 md:left-0 md:mt-0 md:w-[38%]">
-              <Photo src="/assets/sweets/rasgulla.webp" alt="Milk sweets in a bowl — " ratio="square" parallax={0.08} sizes="(max-width: 768px) 46vw, 22vw" reveal="x"  />
+              <Photo src="/assets/sweets/rasgulla.webp" alt="Milk sweets in a bowl" ratio="square" parallax={0.08} sizes="(max-width: 768px) 46vw, 22vw" reveal="x" />
             </div>
           </div>
         </div>

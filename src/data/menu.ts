@@ -67,7 +67,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Slow-cooked milk, served hot.",
     layout: "photo-left",
     tone: "burgundy",
-    images: [{ src: "/assets/hero/saffron-milk-glasses.webp", alt: "Saffron milk in small glasses with pistachio — ", ratio: "portrait" }],
+    images: [{ src: "/assets/hero/saffron-milk-glasses.webp", alt: "Saffron milk in small glasses with pistachio", ratio: "portrait" }],
   },
   {
     id: "buns",
@@ -77,7 +77,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Soft buns, split and filled.",
     layout: "photo-right",
     tone: "ivory",
-    images: [{ src: "/assets/buns/glazed-buns.webp", alt: "Glazed soft buns under warm light — ", ratio: "landscape" }],
+    images: [{ src: "/assets/buns/glazed-buns.webp", alt: "Glazed soft buns under warm light", ratio: "landscape" }],
   },
   {
     id: "falooda",
@@ -87,7 +87,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Tall, layered, chilled.",
     layout: "portrait",
     tone: "cocoa",
-    images: [{ src: "/assets/falooda/royal-falooda.webp", alt: "A tall falooda glass with rose syrup and pistachio — ", ratio: "portrait" }],
+    images: [{ src: "/assets/falooda/royal-falooda.webp", alt: "A tall falooda glass with rose syrup and pistachio", ratio: "portrait" }],
   },
   {
     id: "cold-drinks",
@@ -97,7 +97,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Cold milk drinks, made the old way.",
     layout: "typeset",
     tone: "cocoa",
-    images: [{ src: "/assets/beverages/rose-milk.webp", alt: "Rose milk in a glass jar — ", ratio: "square" }],
+    images: [{ src: "/assets/beverages/rose-milk.webp", alt: "Rose milk in a glass jar", ratio: "square" }],
   },
   {
     id: "chaat",
@@ -108,8 +108,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     layout: "duo",
     tone: "maroon",
     images: [
-      { src: "/assets/snacks/pani-puri.webp", alt: "Pani puri with red chutney — ", ratio: "portrait" },
-      { src: "/assets/snacks/dahi-puri.webp", alt: "Dahi puri topped with sev and chutneys — ", ratio: "landscape" },
+      { src: "/assets/snacks/pani-puri.webp", alt: "Pani puri with red chutney", ratio: "portrait" },
+      { src: "/assets/snacks/dahi-puri.webp", alt: "Dahi puri topped with sev and chutneys", ratio: "landscape" },
     ],
   },
   {
@@ -120,7 +120,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Milk sweets and classic favourites.",
     layout: "photo-left",
     tone: "ivory",
-    images: [{ src: "/assets/sweets/gulab-jamun.webp", alt: "Gulab jamun in syrup — ", ratio: "portrait" }],
+    images: [{ src: "/assets/sweets/gulab-jamun.webp", alt: "Gulab jamun in syrup", ratio: "portrait" }],
   },
   {
     id: "maggi",
@@ -130,7 +130,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Hot Maggi, four ways.",
     layout: "typeset",
     tone: "burgundy",
-    images: [{ src: "/assets/cafe/maggi-noodles.webp", alt: "A bowl of seasoned instant noodles — ", ratio: "square" }],
+    images: [{ src: "/assets/cafe/maggi-noodles.webp", alt: "A bowl of seasoned instant noodles", ratio: "square" }],
   },
   {
     id: "milkshakes",
@@ -140,7 +140,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Thick and cold.",
     layout: "photo-right",
     tone: "burgundy",
-    images: [{ src: "/assets/cafe/chocolate-milkshake-tall.webp", alt: "A tall milkshake topped with cream — ", ratio: "portrait" }],
+    images: [{ src: "/assets/cafe/chocolate-milkshake-tall.webp", alt: "A tall milkshake topped with cream", ratio: "portrait" }],
   },
   {
     id: "fries",
@@ -150,7 +150,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Hot, salted, three ways.",
     layout: "typeset",
     tone: "cocoa",
-    images: [{ src: "/assets/cafe/french-fries.webp", alt: "French fries with ketchup on black — ", ratio: "square" }],
+    images: [{ src: "/assets/cafe/french-fries.webp", alt: "French fries with ketchup on black", ratio: "square" }],
   },
   {
     id: "quick-bites",
@@ -160,7 +160,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     intro: "Small snacks to share.",
     layout: "typeset",
     tone: "cocoa",
-    images: [{ src: "/assets/cafe/cheese-balls.webp", alt: "Golden fried cheese balls — ", ratio: "square" }],
+    images: [{ src: "/assets/cafe/cheese-balls.webp", alt: "Golden fried cheese balls", ratio: "square" }],
   },
   {
     id: "loaded-fries",
@@ -179,12 +179,12 @@ export const MENU_ITEMS: MenuItem[] = [
   // 01 Hot Drinks
   { id: "royal-badam-malai-paal", name: "Royal Badam Malai Paal", category: "hot-drinks", price: null, diet: "veg", description: "Almond milk with malai, served hot.", highlight: true },
   { id: "hot-kova-pal", name: "Hot Kova Pal", category: "hot-drinks", price: null, diet: "veg", description: "Hot milk with kova.", highlight: true },
-  { id: "kova-masala-melt-bun", name: "Kova Masala Melt Bun", category: "hot-drinks", price: null, diet: "veg", highlight: true },
   { id: "hot-masala-paal", name: "Hot Masala Paal", category: "hot-drinks", price: null, diet: "veg", description: "Spiced milk, the Madras way, served hot.", highlight: true },
 
   // 02 Bun Varieties
   { id: "carrot-bun", name: "Carrot Bun", category: "buns", price: null, diet: "veg", highlight: true },
   { id: "kova-bun", name: "Kova Bun", category: "buns", price: null, diet: "veg" },
+  { id: "kova-masala-melt-bun", name: "Kova Masala Melt Bun", category: "buns", price: null, diet: "veg", highlight: true },
   { id: "muska-bun", name: "Muska Bun", category: "buns", price: null, diet: "veg", description: "Bun with butter." },
   { id: "beetroot-bun", name: "Beetroot Bun", category: "buns", price: null, diet: "veg", highlight: true },
   { id: "bun-butter-jam", name: "Bun Butter Jam", category: "buns", price: null, diet: "veg" },

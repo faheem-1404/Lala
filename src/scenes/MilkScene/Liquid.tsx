@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { liquidSurfaceVertex, liquidSurfaceFragment } from "@/shaders/liquid";
 import { dessertVertex, dessertFragment } from "@/shaders/dessert";
+import { scrollState } from "@/hooks/scrollStore";
+import { smoothstep } from "@/utils/math";
 import { LIQUID_TOP_Y } from "./Glass";
 
 const KEY_DIR = new THREE.Vector3(-0.6, 0.8, 0.5).normalize();
@@ -66,11 +68,25 @@ export function Liquid({ agitation = 0, opacity = 1 }: { agitation?: number; opa
     [],
   );
 
+  useEffect(() => {
+    return () => {
+      bodyGeo.dispose();
+      surfaceGeo.dispose();
+      surfaceMat.dispose();
+      bodyMat.dispose();
+    };
+  }, [bodyGeo, surfaceGeo, surfaceMat, bodyMat]);
+
   useFrame((state) => {
+    const p = scrollState.smooth;
+    const glassFade = 1 - smoothstep(0.17, 0.25, p);
+    const agit = smoothstep(0.06, 0.16, p) * glassFade;
+
     surfaceMat.uniforms.uTime.value = state.clock.elapsedTime;
-    surfaceMat.uniforms.uAgitation.value = agitation;
-    surfaceMat.uniforms.uOpacity.value = opacity;
+    surfaceMat.uniforms.uAgitation.value = agitation !== undefined ? agitation : agit;
+    surfaceMat.uniforms.uOpacity.value = opacity !== undefined ? opacity : glassFade;
     bodyMat.uniforms.uTime.value = state.clock.elapsedTime;
+    bodyMat.uniforms.uOpacity.value = opacity !== undefined ? opacity : glassFade;
   });
 
   return (

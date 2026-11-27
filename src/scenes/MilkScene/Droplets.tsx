@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { particleVertex, particleFragment } from "@/shaders/particles";
-import { seeded } from "@/utils/math";
+import { seeded, smoothstep } from "@/utils/math";
+import { scrollState } from "@/hooks/scrollStore";
 
 /** Milk droplets around the glass; `burst` 0..1 flings them outward (scene 02). */
 export function Droplets({
@@ -15,14 +16,16 @@ export function Droplets({
   size = 9,
   spread = 1.6,
   seed = 3,
+  getOpacity,
 }: {
   count: number;
-  burst: number;
-  opacity: number;
+  burst?: number;
+  opacity?: number;
   color?: string;
   size?: number;
   spread?: number;
   seed?: number;
+  getOpacity?: (progress: number, time: number) => number;
 }) {
   const dpr = useThree((s) => s.viewport.dpr);
   const geometry = useMemo(() => {
@@ -74,10 +77,23 @@ export function Droplets({
     [size, color],
   );
 
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [geometry, material]);
+
   useFrame((state) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-    material.uniforms.uBurst.value = burst;
-    material.uniforms.uOpacity.value = opacity;
+    const p = scrollState.smooth;
+    const t = state.clock.elapsedTime;
+    const b = burst !== undefined ? burst : smoothstep(0.16, 0.31, p);
+    const fade = 1 - smoothstep(0.3, 0.37, p);
+    const op = getOpacity ? getOpacity(p, t) : opacity !== undefined ? opacity : fade * (0.5 + 0.5 * b);
+
+    material.uniforms.uTime.value = t;
+    material.uniforms.uBurst.value = b;
+    material.uniforms.uOpacity.value = op;
     material.uniforms.uPixelRatio.value = dpr;
   });
 

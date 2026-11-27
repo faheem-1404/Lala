@@ -20,15 +20,15 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     let lenis: Lenis | null = null;
     if (!reduced) {
       lenis = new Lenis({
-        lerp: isTouch ? 0.12 : 0.09,
+        lerp: 0.14,
         smoothWheel: true,
         syncTouch: false,
-        wheelMultiplier: 1,
+        wheelMultiplier: 1.05,
       });
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis?.raf(time * 1000);
       gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
+      gsap.ticker.lagSmoothing(500, 33);
       (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
       return () => {
         gsap.ticker.remove(tick);

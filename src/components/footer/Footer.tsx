@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/ui/Wordmark";
 export function Footer() {
   const year = new Date().getFullYear();
   const cols = [
-    { title: "Site", links: [["Experience", "#story"], ["Menu", "#menu"], ["Visit", "#visit"]] },
+    { title: "Site", links: [["Experience", "#story"], ["Menu", "#menu"], ["Visit", "#visit"], ["Back to top", "#top"]] },
     {
       title: "Order & contact",
       links: [

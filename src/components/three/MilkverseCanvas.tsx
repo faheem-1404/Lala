@@ -56,13 +56,17 @@ export function MilkverseCanvas({ profile }: { profile: DeviceProfile }) {
         onCreated={({ gl, scene }) => {
           gl.setClearColor(new THREE.Color("#2a060d"), 1);
           scene.fog = new THREE.FogExp2("#2a060d", 0.045);
+          const canvasEl = gl.domElement;
+          const handleContextLost = (event: Event) => {
+            event.preventDefault();
+            console.warn("[LALA] WebGL context lost; preventing crash.");
+          };
+          canvasEl.addEventListener("webglcontextlost", handleContextLost, false);
         }}
         style={{ position: "absolute", inset: 0 }}
       >
         <PerformanceMonitor
-          onDecline={() => setDpr((d) => Math.max(profile.dpr[0], d - 0.25))}
-          onIncline={() => setDpr((d) => Math.min(profile.dpr[1], d + 0.25))}
-          flipflops={3}
+          onDecline={() => setDpr((d) => Math.max(profile.dpr[0], Number((d - 0.15).toFixed(2))))}
           onFallback={() => setDpr(profile.dpr[0])}
         />
         <color attach="background" args={["#2a060d"]} />

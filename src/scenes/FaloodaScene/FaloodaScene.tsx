@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { DeviceProfile } from "@/hooks/useDeviceTier";
@@ -9,12 +9,11 @@ import { smoothstep, damp, range } from "@/utils/math";
 import { DessertGlass, VARIANTS } from "./DessertGlass";
 import { Droplets } from "@/scenes/MilkScene/Droplets";
 
-/** Scene 04 — the Dessert Universe. Floating procedural dessert glasses, each with its own light. Window 0.48–0.68. */
+/** Scene 04 — the Dessert Universe. Floating procedural dessert glasses, each with its own light. Window 0.48–0.68. Zero React re-renders. */
 export function FaloodaScene({ profile }: { profile: DeviceProfile }) {
   const group = useRef<THREE.Group>(null);
   const items = useRef<(THREE.Group | null)[]>([]);
-  const [u, setU] = useState({ opacity: 0, time: 0 });
-  const lastTick = useRef(0);
+  const lights = useRef<(THREE.PointLight | null)[]>([]);
   const lowTier = profile.tier === "low";
   const variants = profile.isMobile ? VARIANTS.slice(0, 4) : VARIANTS;
 
@@ -41,10 +40,9 @@ export function FaloodaScene({ profile }: { profile: DeviceProfile }) {
       g.rotation.z = Math.sin(t * 0.4 + i * 2.1) * 0.03;
       g.scale.setScalar(0.6 + 0.4 * stagger);
     });
-    if (t - lastTick.current > 1 / 30) {
-      lastTick.current = t;
-      setU({ opacity: op, time: t });
-    }
+    lights.current.forEach((l) => {
+      if (l) l.intensity = 5 * op;
+    });
   });
 
   const layout = profile.isMobile
@@ -55,11 +53,32 @@ export function FaloodaScene({ profile }: { profile: DeviceProfile }) {
     <group ref={group}>
       {variants.map((v, i) => (
         <group key={v.id} position={layout[i] as [number, number, number]} ref={(el) => { items.current[i] = el; }}>
-          <DessertGlass variant={v} lowTier={lowTier} opacity={u.opacity} time={u.time} />
-          {!lowTier && <pointLight position={[0.6, 1.6, 1.2]} intensity={5 * u.opacity} color={v.light} distance={5} decay={2} />}
+          <DessertGlass variant={v} lowTier={lowTier} />
+          {!lowTier && (
+            <pointLight
+              ref={(el) => { lights.current[i] = el; }}
+              position={[0.6, 1.6, 1.2]}
+              intensity={0}
+              color={v.light}
+              distance={5}
+              decay={2}
+            />
+          )}
         </group>
       ))}
-      <Droplets count={Math.round(profile.particles * 0.3)} burst={0} opacity={u.opacity * 0.5} color="#f8e6d1" size={3} spread={5} seed={41} />
+      <Droplets
+        count={Math.round(profile.particles * 0.3)}
+        burst={0}
+        color="#f8e6d1"
+        size={3}
+        spread={5}
+        seed={41}
+        getOpacity={(p) => {
+          const enter = smoothstep(0.48, 0.56, p);
+          const exit = 1 - smoothstep(0.63, 0.68, p);
+          return Math.min(enter, exit) * 0.5;
+        }}
+      />
     </group>
   );
 }

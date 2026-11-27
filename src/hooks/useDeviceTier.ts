@@ -40,9 +40,9 @@ export function detectDeviceProfile(): DeviceProfile {
   else if (!isMobile && (cores <= 2 || mem <= 2)) tier = "low";
 
   const profiles: Record<DeviceTier, Partial<DeviceProfile>> = {
-    high: { dpr: [1, 1.75], particles: 1800, ribbonSegments: 480, postprocessing: true },
-    mid: { dpr: [1, 1.5], particles: 900, ribbonSegments: 320, postprocessing: !isMobile },
-    low: { dpr: [1, 1.2], particles: 350, ribbonSegments: 200, postprocessing: false },
+    high: { dpr: [1, 1.5], particles: 1400, ribbonSegments: 400, postprocessing: true },
+    mid: { dpr: [1, 1.35], particles: 800, ribbonSegments: 280, postprocessing: !isMobile },
+    low: { dpr: [1, 1.1], particles: 300, ribbonSegments: 180, postprocessing: false },
   };
   return { ...base, ...profiles[tier], tier, isTouch, isMobile, reducedMotion };
 }
